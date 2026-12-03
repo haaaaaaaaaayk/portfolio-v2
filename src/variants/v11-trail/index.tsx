@@ -7,7 +7,7 @@ import { close, fadeUp, open } from '../../lib/motion'
 import { About } from './About'
 import { Hello } from './Hello'
 import { SectionPill } from './SectionPill'
-import { Work } from './Work'
+import { WorkSwitch } from './WorkRails'
 import { mountTrail, type TrailOptions } from './scene'
 import { DotCursor } from '../../components/DotCursor'
 
@@ -139,7 +139,7 @@ export default function Trail() {
         </section>
 
         <About />
-        <Work />
+        <WorkSwitch />
         <Hello />
 
         {/* case studies and scene settings are off for now */}

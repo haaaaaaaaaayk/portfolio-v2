@@ -15,7 +15,9 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
+    "dialkit": "^2.2.1",
     "framer-motion": "^13.3.0",
+    "motion": "^14.14.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "tailwindcss": "^4.3.3"
