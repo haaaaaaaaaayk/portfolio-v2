@@ -241,7 +241,7 @@ function Strip({ pieces }: { pieces: Piece[] }) {
   const d = useDialKit('Strip', {
     size: [400, 280, 560, 4], // px: every card has the area of this square
     gap: [32, 16, 64, 4], // px between cards
-    focus: [560, 400, 720, 4], // px: the picked card's width (portraits: its height)
+    focus: [520, 400, 720, 4], // px: the picked card's width (portraits: its height); capped at the screen's height − 288
     Motion: {
       open: [320, 100, 800, 10], // ms: card grows, others blur back
       detail: [300, 100, 800, 10], // ms: name and line fade in, after a 100ms wait
@@ -256,13 +256,15 @@ function Strip({ pieces }: { pieces: Piece[] }) {
   const [stage, vw] = useWidth<HTMLDivElement>()
   const [track, tw] = useWidth<HTMLUListElement>()
   const [picked, setPicked] = useState<string | null>(null)
+  const [byKey, setByKey] = useState(false) // focus moves into the open card only when it was opened from the keyboard
   const distance = wide ? Math.max(0, tw - vw) : 0
 
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
   const x = useTransform(scrollYProgress, (p) => -p * distance)
 
   const size = (p: Piece) => ({ w: r4(d.size * Math.sqrt(p.ratio)), h: r4(d.size / Math.sqrt(p.ratio)) })
-  const focusSize = (p: Piece) => (p.ratio >= 1 ? { w: d.focus, h: r4(d.focus / p.ratio) } : { w: r4(d.focus * p.ratio), h: d.focus })
+  const F = Math.min(d.focus, r4(innerHeight - 288))
+  const focusSize = (p: Piece) => (p.ratio >= 1 ? { w: F, h: r4(F / p.ratio) } : { w: r4(F * p.ratio), h: F })
   const ms = (n: number) => (reduced ? 0 : n / 1000)
   const ease = EASES[d.Motion.ease]
   const bez = ease.match(/[\d.]+/g)!.map(Number) as [number, number, number, number]
@@ -270,14 +272,20 @@ function Strip({ pieces }: { pieces: Piece[] }) {
 
   // while one is picked the page holds still, as Bryce's does; Escape puts it back
   useEffect(() => {
+    // (not overflow:hidden on <html>: body's overflow-x would then make body the scroller and unpin the strip)
     if (!picked) return
-    const html = document.documentElement
-    const prev = html.style.overflow
-    html.style.overflow = 'hidden'
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setPicked(null)
+    const hold = (e: Event) => e.preventDefault()
+    const SCROLL_KEYS = [' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPicked(null)
+      else if (SCROLL_KEYS.includes(e.key)) e.preventDefault()
+    }
+    addEventListener('wheel', hold, { passive: false })
+    addEventListener('touchmove', hold, { passive: false })
     addEventListener('keydown', key)
     return () => {
-      html.style.overflow = prev
+      removeEventListener('wheel', hold)
+      removeEventListener('touchmove', hold)
       removeEventListener('keydown', key)
     }
   }, [picked])
@@ -301,7 +309,7 @@ function Strip({ pieces }: { pieces: Piece[] }) {
       <div
         ref={stage}
         onWheel={onWheel}
-        className={wide ? 'sticky top-0 h-svh overflow-hidden overscroll-x-contain' : 'py-section'}
+        className={wide ? 'sticky top-0 h-svh overflow-clip' : 'py-section'}
       >
         <div className={wide ? 'absolute inset-x-0 top-section' : ''}>
           <div className="mx-auto w-full max-w-[912px] px-6 sm:px-8">
@@ -327,7 +335,10 @@ function Strip({ pieces }: { pieces: Piece[] }) {
                       type="button"
                       layoutId={reduced ? undefined : `strip-${p.id}`}
                       transition={{ duration: ms(d.Motion.open), ease: bez }}
-                      onClick={() => setPicked(p.id)}
+                      onClick={(e) => {
+                        setByKey(e.detail === 0)
+                        setPicked(p.id)
+                      }}
                       aria-label={`${p.label}. Show details`}
                       className="group absolute inset-0 cursor-pointer rounded-card outline-offset-4 hover:shadow-[0_16px_40px_-16px_rgb(0_0_0/12%),0_4px_16px_-8px_rgb(0_0_0/7%)] focus-visible:outline-2 focus-visible:outline-ink"
                       style={{
@@ -362,7 +373,9 @@ function Strip({ pieces }: { pieces: Piece[] }) {
                 aria-label={`Close ${current.name}`}
                 className="group relative shrink-0 cursor-pointer rounded-card"
                 style={{ width: focusSize(current).w, height: focusSize(current).h }}
-                autoFocus
+                ref={(el) => {
+                  if (byKey) el?.focus({ preventScroll: true })
+                }}
               >
                 <PieceFill p={current} />
               </motion.button>
