@@ -8,6 +8,7 @@ import { About } from './About'
 import { Hello } from './Hello'
 import { SectionPill } from './SectionPill'
 import { WorkSwitch } from './WorkRails'
+import { Photography } from './Photography'
 import { mountTrail, type TrailOptions } from './scene'
 import { DotCursor } from '../../components/DotCursor'
 
@@ -140,6 +141,7 @@ export default function Trail() {
 
         <About />
         <WorkSwitch />
+        <Photography />
         <Hello />
 
         {/* case studies and scene settings are off for now */}

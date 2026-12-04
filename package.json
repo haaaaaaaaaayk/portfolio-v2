@@ -11,7 +11,8 @@
     "sync:foggy": "sh scripts/sync-foggy.sh",
     "sync:halftone": "sh scripts/sync-halftone.sh",
     "sync:spin": "sh scripts/sync-spin.sh",
-    "build:tuner": "node scripts/build-tuner.mjs"
+    "build:tuner": "node scripts/build-tuner.mjs",
+    "photos": "node scripts/add-photos.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

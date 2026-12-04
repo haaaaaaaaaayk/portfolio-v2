@@ -19,6 +19,7 @@ import { SpinWord } from './SpinWord'
 import { Work as Wall } from './Work'
 
 const r4 = (n: number) => Math.round(n / 4) * 4
+export type { Piece }
 
 /* ── the pieces ───────────────────────────────────────────────────────────────────────────── */
 
@@ -29,8 +30,8 @@ type Piece = {
   label: string
   href: string
   ratio: number // width / height
-  kind: 'loop' | 'spin' | 'placeholder'
-  media?: string
+  kind: 'loop' | 'spin' | 'placeholder' | 'photo'
+  media?: string // loops: path without extension; photos: the file
 }
 const base = import.meta.env.BASE_URL
 const LIVE: Piece[] = [
@@ -94,6 +95,9 @@ function PieceFill({ p }: { p: Piece }) {
           </span>
         </span>
       )}
+      {p.kind === 'photo' && (
+        <img src={`${base}${p.media}`} alt={p.label} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      )}
       {p.kind === 'placeholder' && (
         <span aria-hidden className="absolute inset-0 grid place-items-center text-compact text-ink-muted">
           Coming soon
@@ -133,11 +137,11 @@ const useWide = () => {
 const COLUMN_EDGE = 'max(32px, calc(50% - 424px))'
 const PHONE_EDGE = '24px'
 
-function Head() {
+function Head({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <>
-      <p className="text-compact text-ink-muted">Work</p>
-      <h2 className="mt-2 text-balance text-body text-ink sm:text-heading">Selected projects.</h2>
+      <p className="text-compact text-ink-muted">{eyebrow}</p>
+      <h2 className="mt-2 text-balance text-body text-ink sm:text-heading">{title}</h2>
     </>
   )
 }
@@ -153,7 +157,7 @@ export function WorkSwitch() {
   const pieces = v.comingSoon ? [...LIVE, ...SOON] : LIVE
   return (
     <>
-      {v.layout === 'rail' && <Rail pieces={pieces} />}
+      {v.layout === 'rail' && <Rail id="work" eyebrow="Work" title="Selected projects." pieces={pieces} />}
       {v.layout === 'wall' && <Wall />}
       {import.meta.env.DEV && <DialRoot position="top-right" defaultOpen={false} />}
     </>
@@ -162,8 +166,9 @@ export function WorkSwitch() {
 
 /* ── A · Rail (after Luca Pfister) ────────────────────────────────────────────────────────── */
 
-function Rail({ pieces }: { pieces: Piece[] }) {
-  const d = useDialKit('Rail', {
+type RailProps = { id: string; eyebrow: string; title: string; pieces: Piece[] }
+export function Rail({ id, eyebrow, title, pieces }: RailProps) {
+  const d = useDialKit(`${eyebrow} rail`, {
     card: [560, 400, 720, 4], // px: card width = the reading column
     gap: [36, 16, 64, 4], // px between cards
     snap: { type: 'select', options: ['mandatory', 'proximity', 'off'], default: 'mandatory' },
@@ -176,15 +181,15 @@ function Rail({ pieces }: { pieces: Piece[] }) {
   const size = (p: Piece) => (p.ratio >= 1 ? { w: W, h: r4(W / p.ratio) } : { w: r4(W * p.ratio), h: W })
 
   return (
-    <section id="work" className="relative py-section sm:py-32">
+    <section id={id} className="relative py-section sm:py-32">
       <div className="mx-auto w-full max-w-[912px] px-6 sm:px-8">
-        <Head />
+        <Head eyebrow={eyebrow} title={title} />
       </div>
       <div
         ref={scroller}
         tabIndex={0}
         role="region"
-        aria-label="Selected projects. Scroll sideways for more."
+        aria-label={`${eyebrow}. Scroll sideways for more.`}
         className="mt-8 overflow-x-auto overflow-y-hidden overscroll-x-contain outline-none [scrollbar-width:none] sm:mt-10 [&::-webkit-scrollbar]:hidden"
         style={{
           scrollSnapType: d.snap === 'off' ? 'none' : `x ${d.snap}`,
@@ -200,17 +205,26 @@ function Rail({ pieces }: { pieces: Piece[] }) {
             const { w, h } = size(p)
             return (
               <li key={p.id} className="snap-start" style={{ width: w }}>
-                <a
-                  href={p.href}
-                  aria-label={p.label}
-                  className="group relative block rounded-card outline-offset-4 focus-visible:outline-2 focus-visible:outline-ink"
-                  style={{ height: h }}
-                >
-                  <PieceFill p={p} />
-                </a>
-                <p className="truncate pt-2 text-compact">
-                  <span className="text-ink">{p.name}</span> <span className="text-ink-muted">{p.line}</span>
-                </p>
+                {/* a photo isn't a link: it has nowhere to go, so it gets no hover either */}
+                {p.kind === 'photo' ? (
+                  <div className="relative" style={{ height: h }}>
+                    <PieceFill p={p} />
+                  </div>
+                ) : (
+                  <a
+                    href={p.href}
+                    aria-label={p.label}
+                    className="group relative block rounded-card outline-offset-4 focus-visible:outline-2 focus-visible:outline-ink"
+                    style={{ height: h }}
+                  >
+                    <PieceFill p={p} />
+                  </a>
+                )}
+                {(p.name || p.line) && (
+                  <p className="truncate pt-2 text-compact">
+                    <span className="text-ink">{p.name}</span> <span className="text-ink-muted">{p.line}</span>
+                  </p>
+                )}
               </li>
             )
           })}

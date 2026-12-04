@@ -12,6 +12,7 @@ import { EASE_FAST, RollingLabel } from './RollingLabel'
 export const SECTIONS = [
   { id: 'about', label: 'About' },
   { id: 'work', label: 'Work' },
+  { id: 'photography', label: 'Photography' },
   { id: 'hello', label: 'Say hello' },
 ] as const
 
