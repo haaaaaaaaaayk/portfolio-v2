@@ -43,7 +43,7 @@ const LIVE: Piece[] = [
 const LAND = 272 / 180
 const PORT = 272 / 364
 const SOON: Piece[] = [LAND, 1, PORT, LAND, 1].map((ratio, i) => ({
-  id: `soon${i}`, kind: 'placeholder', name: 'Coming soon', line: 'Next project.', label: 'Coming soon', href: '#work', ratio,
+  id: `soon${i}`, kind: 'placeholder', name: 'Coming soon', line: 'Next project.', label: 'Coming soon', href: '#lately', ratio,
 }))
 
 const HELLOS = ['hello', 'բարև', 'hola', 'こんにちは', 'bonjour'] as const
@@ -157,7 +157,7 @@ export function WorkSwitch() {
   const pieces = v.comingSoon ? [...LIVE, ...SOON] : LIVE
   return (
     <>
-      {v.layout === 'rail' && <Rail id="work" eyebrow="Work" title="Selected projects." pieces={pieces} />}
+      {v.layout === 'rail' && <Rail id="lately" eyebrow="Lately" title="Things I've been making for fun." pieces={pieces} />}
       {v.layout === 'wall' && <Wall />}
       {import.meta.env.DEV && <DialRoot position="top-right" defaultOpen={false} />}
     </>
