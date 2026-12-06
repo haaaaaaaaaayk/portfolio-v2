@@ -9,8 +9,8 @@ import { close, open } from '../lib/motion'
  * with a light grey round × pinned to its top left (Esc closes it too). Case studies (CaseDialog) and live pieces
  * (Trail's Lately rail) both open in it.
  *
- * Behind the panel the page frosts over (a soft paper wash and a 24px blur, as in Triptych); the panel itself is plain
- * paper with no shadow.
+ * Behind it the page frosts over (a soft paper wash and a 24px blur); the panel is glass with its edge light and soft
+ * shadow, as in Triptych.
  */
 export function GlassDialog({
   open: isOpen,
@@ -88,7 +88,7 @@ export function GlassDialog({
             initial={reduced ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0, transition: open }}
             exit={{ opacity: 0, y: 8, transition: close }}
-            className="mx-auto min-h-full max-w-5xl rounded-card bg-paper"
+            className="glass glass-edge mx-auto min-h-full max-w-5xl rounded-card"
           >
             <div className="p-4 sm:p-8 lg:p-12">
               <div className="sticky top-2 z-10 flex justify-start sm:top-4">
