@@ -42,7 +42,8 @@ export function RollingLabel({
         <motion.span
           key={id}
           className="absolute inset-y-0 left-0 flex items-center whitespace-nowrap"
-          initial={reduced ? { opacity: 0 } : { y: '100%' }}
+          /* the build-time HTML (scripts/prerender.mjs) shows the word in place; the browser still rolls it in */
+          initial={import.meta.env.SSR ? false : reduced ? { opacity: 0 } : { y: '100%' }}
           animate={reduced ? { opacity: 1 } : { y: '0%' }}
           exit={reduced ? { opacity: 0 } : { y: '-100%' }}
           transition={reduced ? { duration: 0.2 } : { duration: 0.7, ease: EASE_FAST, delay: wait }}
