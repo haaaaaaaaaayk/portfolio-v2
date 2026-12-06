@@ -190,13 +190,20 @@ export function WorkSwitch() {
 /* ── A · Rail (after Luca Pfister) ────────────────────────────────────────────────────────── */
 
 type RailProps = { id: string; eyebrow: string; title: string; pieces: Piece[] }
-export function Rail({ id, eyebrow, title, pieces }: RailProps) {
-  const d = useDialKit(`${eyebrow} rail`, {
+export type RailLook = { card: number; gap: number; radius: number; snap: string }
+
+/** A rail with its own dial panel (Photography). Lately drives RailView from its own panel instead. */
+export function Rail(props: RailProps) {
+  const d = useDialKit(`${props.eyebrow} rail`, {
     card: [584, 400, 720, 4], // px: card width
     gap: [36, 16, 64, 4], // px between cards
     radius: [20, 0, 48, 4], // px: card corners (20 = the --radius-card token); the focus ring follows
     snap: { type: 'select', options: ['mandatory', 'proximity', 'off'], default: 'mandatory' },
   })
+  return <RailView {...props} look={d} />
+}
+
+export function RailView({ id, eyebrow, title, pieces, look: d }: RailProps & { look: RailLook }) {
   const wide = useWide()
   const [scroller, sw] = useWidth<HTMLDivElement>()
   const edge = wide ? COLUMN_EDGE : PHONE_EDGE
