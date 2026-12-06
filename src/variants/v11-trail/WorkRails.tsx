@@ -7,7 +7,7 @@
  *    words above it, so the page's left edge never breaks. The next card peeking off the right is the only scroll cue.
  *  - Luca: 540 card = 540 copy column, gap 36, cards top-aligned, snap x mandatory, scroll-padding = column edge,
  *    end padding = start padding, scrollbar hidden, overscroll-x contained, caption 8px under the frame.
- *  - Here: 560 card (the wall's two-column span), gap 36, column edge = the 912 boundary's content edge (24 on phones).
+ *  - Here: 584 card, gap 36, 20 radius (all three on the dial), column edge = the 912 boundary's content edge (24 on phones).
  *
  * The Strip variation (after bryceking.app: equal-area cards, pinned, click to focus) is saved at git tag `work-strip`.
  */
@@ -39,16 +39,10 @@ const LIVE: Piece[] = [
   { id: 'spin', kind: 'spin', name: 'Spin a word', line: '19 ways to animate your word.', label: 'Spin a word: nineteen ways to animate your word', href: `${base}spin/`, ratio: 3 / 4 },
   { id: 'halftone', kind: 'loop', name: 'Halftone Specimen', line: 'Turn any image into analog print.', label: 'Halftone Specimen: turn any image into analog print', href: `${base}halftone/`, media: 'work/halftone', ratio: 1120 / 780 },
 ]
-/* Preview only: empty tiles in the old wall's shapes, so the rhythm shows before the real projects exist. */
-const LAND = 272 / 180
-const PORT = 272 / 364
-const SOON: Piece[] = [LAND, 1, PORT, LAND, 1].map((ratio, i) => ({
-  id: `soon${i}`, kind: 'placeholder', name: 'Coming soon', line: 'Next project.', label: 'Coming soon', href: '#lately', ratio,
-}))
 
 const HELLOS = ['hello', 'բարև', 'hola', 'こんにちは', 'bonjour'] as const
 
-/** What fills a card: the piece's loop, the spinning word, or an empty tile. Fills its parent. */
+/** What fills a card: the piece's loop, the spinning word, a photo, or an empty frame (Photography until photos arrive). Fills its parent. */
 function PieceFill({ p }: { p: Piece }) {
   const ref = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
@@ -74,7 +68,7 @@ function PieceFill({ p }: { p: Piece }) {
   }, [reduced])
   const zoom = 'transition-transform duration-[600ms] ease-reading group-hover:scale-[1.02] motion-reduce:transition-none'
   return (
-    <div ref={ref} className="absolute inset-0 overflow-hidden rounded-card bg-canvas">
+    <div ref={ref} className="absolute inset-0 overflow-hidden rounded-[var(--rail-radius)] bg-canvas">
       {p.kind === 'loop' && (
         <video
           ref={video}
@@ -152,12 +146,10 @@ export function WorkSwitch() {
   const fromUrl = new URLSearchParams(location.search).get('work')
   const v = useDialKit('Work', {
     layout: { type: 'select', options: ['rail', 'wall'], default: fromUrl === 'wall' ? 'wall' : 'rail' },
-    comingSoon: import.meta.env.DEV,
   })
-  const pieces = v.comingSoon ? [...LIVE, ...SOON] : LIVE
   return (
     <>
-      {v.layout === 'rail' && <Rail id="lately" eyebrow="Lately" title="Things I've been making for fun." pieces={pieces} />}
+      {v.layout === 'rail' && <Rail id="lately" eyebrow="Lately" title="Things I've been making for fun." pieces={LIVE} />}
       {v.layout === 'wall' && <Wall />}
       {import.meta.env.DEV && <DialRoot position="top-right" defaultOpen={false} />}
     </>
@@ -169,8 +161,9 @@ export function WorkSwitch() {
 type RailProps = { id: string; eyebrow: string; title: string; pieces: Piece[] }
 export function Rail({ id, eyebrow, title, pieces }: RailProps) {
   const d = useDialKit(`${eyebrow} rail`, {
-    card: [560, 400, 720, 4], // px: card width = the reading column
+    card: [584, 400, 720, 4], // px: card width
     gap: [36, 16, 64, 4], // px between cards
+    radius: [20, 0, 48, 4], // px: card corners (20 = the --radius-card token); the focus ring follows
     snap: { type: 'select', options: ['mandatory', 'proximity', 'off'], default: 'mandatory' },
   })
   const wide = useWide()
@@ -181,7 +174,7 @@ export function Rail({ id, eyebrow, title, pieces }: RailProps) {
   const size = (p: Piece) => (p.ratio >= 1 ? { w: W, h: r4(W / p.ratio) } : { w: r4(W * p.ratio), h: W })
 
   return (
-    <section id={id} className="relative py-section sm:py-32">
+    <section id={id} className="relative py-section sm:py-32" style={{ '--rail-radius': `${d.radius}px` } as React.CSSProperties}>
       <div className="mx-auto w-full max-w-[912px] px-6 sm:px-8">
         <Head eyebrow={eyebrow} title={title} />
       </div>
@@ -214,7 +207,7 @@ export function Rail({ id, eyebrow, title, pieces }: RailProps) {
                   <a
                     href={p.href}
                     aria-label={p.label}
-                    className="group relative block rounded-card outline-offset-4 focus-visible:outline-2 focus-visible:outline-ink"
+                    className="group relative block rounded-[var(--rail-radius)] outline-offset-4 focus-visible:outline-2 focus-visible:outline-ink"
                     style={{ height: h }}
                   >
                     <PieceFill p={p} />
