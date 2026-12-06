@@ -6,7 +6,7 @@
  *  - Lead + stack: Foggy Shinagawa over two columns, Spin a word and Halftone Specimen stacked beside it as squares.
  *    The lead grows to the stack's height, so both columns end level (the old wall's shape, captions under the tiles).
  *  - Lead on top: Foggy Shinagawa full width (848 × 476, 16:9 on the 4px grid), the other two side by side at 4:3.
- *  - Rail: the sideways scroll after lucapfister.com (WorkRails.tsx); Spin a word is a 304 square there.
+ *  - Rail: the sideways scroll after lucapfister.com (WorkRails.tsx); Spin a word is a 328 square there.
  *    Every control is on this one panel: Gap and Radius work in all four layouts, Card and Snap in the rail.
  *
  * Below 1024px every option goes to one column (lead options: the pair sits side by side from 640px).
@@ -23,9 +23,9 @@ export function LatelyGrid() {
     layout: { type: 'select', options: ['three across', 'lead + stack', 'lead on top', 'rail'], default: 'rail' }, // rail chosen 2026-12-06
     shape: { type: 'select', options: ['square', '4:3', '3:2'], default: '4:3' }, // three across only
     gap: [8, 8, 64, 4], // px between tiles, every layout
-    radius: [20, 0, 48, 4], // px: tile corners (20 = the --radius-card token), every layout
+    radius: [0, 0, 48, 4], // px: tile corners, every layout (square corners chosen 2026-12-06; the token is 20)
     card: [584, 400, 720, 4], // rail only: card width
-    spinSide: [304, 272, 584, 4], // rail only: Spin a word's square (chosen 2026-12-06; Halftone is 408 tall)
+    spinSide: [328, 272, 584, 4], // rail only: Spin a word's square, 328 = Foggy Shinagawa's height (chosen 2026-12-06)
     snap: { type: 'select', options: ['mandatory', 'proximity', 'off'], default: 'mandatory' }, // rail only
   })
   const { openInModule, dialog } = usePieceModule()
