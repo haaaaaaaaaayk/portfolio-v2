@@ -6,22 +6,25 @@
  *  - Lead + stack: Foggy Shinagawa over two columns, Spin a word and Halftone Specimen stacked beside it as squares.
  *    The lead grows to the stack's height, so both columns end level (the old wall's shape, captions under the tiles).
  *  - Lead on top: Foggy Shinagawa full width (848 × 476, 16:9 on the 4px grid), the other two side by side at 4:3.
+ *  - Rail: the sideways scroll after lucapfister.com (WorkRails.tsx), with its own "Lately rail" dial for card, gap,
+ *    radius and snap; Spin a word is a 408 square there, Halftone's height.
  *
  * Below 1024px every option goes to one column (lead options: the pair sits side by side from 640px).
  * Captions sit 8px under each tile, the name over its line; Spin a word still opens in the glass module.
  */
 import { useDialKit } from 'dialkit'
 import type { CSSProperties } from 'react'
-import { Head, LIVE, PieceFill, usePieceModule, type Piece } from './WorkRails'
+import { Head, LIVE, PieceFill, Rail, usePieceModule, type Piece } from './WorkRails'
 
 const SHAPES = { square: 'aspect-square', '4:3': 'aspect-[4/3]', '3:2': 'aspect-[3/2]' } as const
 
 export function LatelyGrid() {
   const d = useDialKit('Lately grid', {
-    layout: { type: 'select', options: ['three across', 'lead + stack', 'lead on top'], default: 'three across' },
+    layout: { type: 'select', options: ['three across', 'lead + stack', 'lead on top', 'rail'], default: 'three across' },
     shape: { type: 'select', options: ['square', '4:3', '3:2'], default: '4:3' }, // three across only
     gap: [16, 8, 36, 4], // px between tiles
     radius: [20, 0, 48, 4], // px: tile corners (20 = the --radius-card token)
+    spinSide: [408, 272, 584, 4], // rail only: Spin a word's square, 408 = Halftone's height so it doesn't tower
   })
   const { openInModule, dialog } = usePieceModule()
   /* looked up here, not at load: WorkRails imports this file, so LIVE isn't ready while this module loads */
@@ -46,6 +49,11 @@ export function LatelyGrid() {
       </p>
     </div>
   )
+
+  if (d.layout === 'rail') {
+    const pieces = LIVE.map((p) => (p.id === 'spin' ? { ...p, side: d.spinSide } : p))
+    return <Rail id="lately" eyebrow="Lately" title="Things I've been making for fun." pieces={pieces} />
+  }
 
   const gap = { gap: d.gap } as CSSProperties
   return (
