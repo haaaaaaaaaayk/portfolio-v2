@@ -15,6 +15,7 @@ import { useReducedMotion } from 'framer-motion'
 import { DialRoot, useDialKit } from 'dialkit'
 import 'dialkit/styles.css'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { GlassDialog } from '../../components/GlassDialog'
 import { SpinWord } from './SpinWord'
 import { Work as Wall } from './Work'
 
@@ -32,11 +33,15 @@ type Piece = {
   ratio: number // width / height
   kind: 'loop' | 'spin' | 'placeholder' | 'photo'
   media?: string // loops: path without extension; photos: the file
+  /** opens the live piece in the glass module (from Triptych) over the page, instead of leaving it */
+  opens?: 'module'
+  /** the page the module shows; index.html spelled out, since the dev server answers a bare folder with the portfolio */
+  embed?: string
 }
 const base = import.meta.env.BASE_URL
 const LIVE: Piece[] = [
   { id: 'fog', kind: 'loop', name: 'Foggy Shinagawa', line: 'Write on a fogged-up window in Tokyo.', label: 'Foggy Shinagawa: write on a fogged-up window in Tokyo', href: `${base}foggy_shinagawa/`, media: 'work/fogged-glass', ratio: 16 / 9 },
-  { id: 'spin', kind: 'spin', name: 'Spin a word', line: '19 ways to animate your word.', label: 'Spin a word: nineteen ways to animate your word', href: `${base}spin/`, ratio: 1 },
+  { id: 'spin', kind: 'spin', name: 'Spin a word', line: '19 ways to animate your word.', label: 'Spin a word: nineteen ways to animate your word', href: `${base}spin/`, ratio: 1, opens: 'module', embed: `${base}spin/index.html` },
   { id: 'halftone', kind: 'loop', name: 'Halftone Specimen', line: 'Turn any image into analog print.', label: 'Halftone Specimen: turn any image into analog print', href: `${base}halftone/`, media: 'work/halftone', ratio: 1120 / 780 },
 ]
 
@@ -171,6 +176,13 @@ export function Rail({ id, eyebrow, title, pieces }: RailProps) {
   const edge = wide ? COLUMN_EDGE : PHONE_EDGE
   // on phones the card leaves room for the next one to peek: viewport − both edges − one gap
   const W = wide ? d.card : Math.min(d.card, r4(sw - 48 - d.gap))
+  /* a piece that opens in the module; the card stays a real link, so a new tab or no JavaScript still gets the page */
+  const [opened, setOpened] = useState<Piece | null>(null)
+  const openInModule = (p: Piece) => (e: React.MouseEvent) => {
+    if (p.opens !== 'module' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    setOpened(p)
+  }
   const size = (p: Piece) => (p.ratio >= 1 ? { w: W, h: r4(W / p.ratio) } : { w: r4(W * p.ratio), h: W })
 
   return (
@@ -207,6 +219,8 @@ export function Rail({ id, eyebrow, title, pieces }: RailProps) {
                   <a
                     href={p.href}
                     aria-label={p.label}
+                    aria-haspopup={p.opens === 'module' ? 'dialog' : undefined}
+                    onClick={openInModule(p)}
                     className="group relative block rounded-[var(--rail-radius)] outline-offset-4 focus-visible:outline-2 focus-visible:outline-ink"
                     style={{ height: h }}
                   >
@@ -223,6 +237,20 @@ export function Rail({ id, eyebrow, title, pieces }: RailProps) {
           })}
         </ul>
       </div>
+      <GlassDialog open={!!opened} label={opened?.label ?? ''} onClose={() => setOpened(null)}>
+        {opened && (
+          /* the piece itself, live; Esc inside it closes the module too (same origin, so its keys can be heard).
+             Height fills the screen: 100svh less the overlay's and panel's padding, the Close button and its gap */
+          <iframe
+            src={opened.embed ?? opened.href}
+            title={opened.label}
+            onLoad={(e) =>
+              e.currentTarget.contentWindow?.addEventListener('keydown', (k) => k.key === 'Escape' && setOpened(null))
+            }
+            className="mt-4 block h-[max(480px,calc(100svh-220px))] w-full rounded-card bg-paper"
+          />
+        )}
+      </GlassDialog>
     </section>
   )
 }
