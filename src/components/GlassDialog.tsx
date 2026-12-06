@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useDialKit } from 'dialkit'
 import { X } from '../lib/icons'
 import { close, open } from '../lib/motion'
 
@@ -10,9 +9,8 @@ import { close, open } from '../lib/motion'
  * with a light grey round × pinned to its top left (Esc closes it too). Case studies (CaseDialog) and live pieces
  * (Trail's Lately rail) both open in it.
  *
- * No shades: behind the panel the page blurs under the signature turquoise (--color-accent), strongest along every edge
- * of the screen and fading to nothing toward the middle; the panel itself is plain paper with no shadow. Tune it on
- * the "Module" dial.
+ * Behind the panel the page frosts over (a soft paper wash and a 24px blur, as in Triptych); the panel itself is plain
+ * paper with no shadow.
  */
 export function GlassDialog({
   open: isOpen,
@@ -28,16 +26,6 @@ export function GlassDialog({
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
-  const look = useDialKit('Module', {
-    edge: [56, 0, 100, 4], // % of accent right at the screen's edges
-    fade: [240, 40, 640, 4], // px in from each edge before the colour is gone
-    blur: [24, 0, 64, 4], // px of page blur behind
-  })
-  /* one fade in from each of the four edges, so the colour hugs the whole frame (corners, where two meet, a touch more) */
-  const tint = `color-mix(in srgb, var(--color-accent) ${look.edge}%, transparent)`
-  const backdrop = (['right', 'left', 'bottom', 'top'] as const)
-    .map((to) => `linear-gradient(to ${to}, ${tint}, transparent ${look.fade}px)`)
-    .join(', ')
   /* the latest onClose, so callers can pass an inline function without re-running the effect */
   const onCloseRef = useRef(onClose)
   useEffect(() => {
@@ -84,8 +72,7 @@ export function GlassDialog({
       {isOpen && (
         <motion.div
           key="glass-overlay"
-          className="fixed inset-0 z-[70] overflow-y-auto p-2 sm:p-4 lg:p-8"
-          style={{ background: backdrop, backdropFilter: `blur(${look.blur}px)`, WebkitBackdropFilter: `blur(${look.blur}px)` }}
+          className="fixed inset-0 z-[70] overflow-y-auto bg-paper/50 p-2 backdrop-blur-xl sm:p-4 lg:p-8"
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1, transition: open }}
           exit={{ opacity: 0, transition: close }}
