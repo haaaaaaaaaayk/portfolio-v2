@@ -37,6 +37,8 @@ type Piece = {
   opens?: 'module'
   /** the page the module shows; index.html spelled out, since the dev server answers a bare folder with the portfolio */
   embed?: string
+  /** a fixed square side in px at the dial's card width (it scales with the card on phones), instead of filling the card */
+  side?: number
 }
 const base = import.meta.env.BASE_URL
 const LIVE: Piece[] = [
@@ -151,10 +153,14 @@ export function WorkSwitch() {
   const fromUrl = new URLSearchParams(location.search).get('work')
   const v = useDialKit('Work', {
     layout: { type: 'select', options: ['rail', 'wall'], default: fromUrl === 'wall' ? 'wall' : 'rail' },
+    /* Spin a word's square: 408 = Halftone Specimen's height, so it sits level with its neighbour instead of
+       towering over both loops (a full 584 square was 1.4× Halftone and 1.8× Foggy Shinagawa) */
+    spinSide: [408, 272, 584, 4],
   })
+  const pieces = LIVE.map((p) => (p.id === 'spin' ? { ...p, side: v.spinSide } : p))
   return (
     <>
-      {v.layout === 'rail' && <Rail id="lately" eyebrow="Lately" title="Things I've been making for fun." pieces={LIVE} />}
+      {v.layout === 'rail' && <Rail id="lately" eyebrow="Lately" title="Things I've been making for fun." pieces={pieces} />}
       {v.layout === 'wall' && <Wall />}
       {import.meta.env.DEV && <DialRoot position="top-right" defaultOpen={false} />}
     </>
@@ -183,7 +189,13 @@ export function Rail({ id, eyebrow, title, pieces }: RailProps) {
     e.preventDefault()
     setOpened(p)
   }
-  const size = (p: Piece) => (p.ratio >= 1 ? { w: W, h: r4(W / p.ratio) } : { w: r4(W * p.ratio), h: W })
+  const size = (p: Piece) => {
+    if (p.side) {
+      const side = r4((p.side * W) / d.card)
+      return { w: side, h: side }
+    }
+    return p.ratio >= 1 ? { w: W, h: r4(W / p.ratio) } : { w: r4(W * p.ratio), h: W }
+  }
 
   return (
     <section id={id} className="relative py-section sm:py-32" style={{ '--rail-radius': `${d.radius}px` } as React.CSSProperties}>
