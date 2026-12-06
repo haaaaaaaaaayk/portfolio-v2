@@ -1,12 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { X } from '../lib/icons'
 import { close, open } from '../lib/motion'
 
 /**
  * The module that opens over the page, from the Triptych concept: the page blurs behind a glass panel that rises into
- * place, with a Close · Esc button pinned to its top. Case studies (CaseDialog) and live pieces (Trail's Lately rail)
- * both open in it.
+ * place, with a light grey round × pinned to its top left (Esc closes it too). Case studies (CaseDialog) and live
+ * pieces (Trail's Lately rail) both open in it.
  */
 export function GlassDialog({
   open: isOpen,
@@ -85,14 +86,17 @@ export function GlassDialog({
             className="glass glass-edge mx-auto min-h-full max-w-5xl rounded-card"
           >
             <div className="p-4 sm:p-8 lg:p-12">
-              <div className="sticky top-2 z-10 flex justify-end sm:top-4">
+              <div className="sticky top-2 z-10 flex justify-start sm:top-4">
                 <button
                   ref={closeBtnRef}
                   type="button"
                   onClick={onClose}
-                  className="glass-dark inline-flex h-11 items-center gap-2 rounded-full px-5 text-compact text-white hover:bg-pressed"
+                  aria-label="Close"
+                  aria-keyshortcuts="Escape"
+                  title="Close (Esc)"
+                  className="grid size-11 place-items-center rounded-full bg-control text-ink-muted outline-offset-2 transition-[background-color,color] duration-300 ease-fast hover:bg-control-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
                 >
-                  Close <span className="text-white/50">Esc</span>
+                  <X size={20} aria-hidden />
                 </button>
               </div>
               {children}
