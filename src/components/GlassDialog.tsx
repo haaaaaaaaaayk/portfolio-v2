@@ -1,13 +1,17 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useDialKit } from 'dialkit'
 import { X } from '../lib/icons'
 import { close, open } from '../lib/motion'
 
 /**
- * The module that opens over the page, from the Triptych concept: the page blurs behind a glass panel that rises into
- * place, with a light grey round × pinned to its top left (Esc closes it too). Case studies (CaseDialog) and live
- * pieces (Trail's Lately rail) both open in it.
+ * The module that opens over the page, from the Triptych concept: the page blurs behind a panel that rises into place,
+ * with a light grey round × pinned to its top left (Esc closes it too). Case studies (CaseDialog) and live pieces
+ * (Trail's Lately rail) both open in it.
+ *
+ * No shades: behind the panel the page blurs under the signature turquoise (--color-accent), strongest at one edge and
+ * fading to nothing, and the panel itself is plain paper with no shadow. Tune it on the "Module" dial.
  */
 export function GlassDialog({
   open: isOpen,
@@ -23,6 +27,17 @@ export function GlassDialog({
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
+  const look = useDialKit('Module', {
+    from: { type: 'select', options: ['bottom', 'top', 'centre'], default: 'bottom' }, // where the colour is strongest
+    strength: [40, 0, 100, 4], // % of accent at the strong edge
+    reach: [100, 40, 100, 4], // % of the screen the colour travels before it is gone
+    blur: [24, 0, 64, 4], // px of page blur behind
+  })
+  const tint = `color-mix(in srgb, var(--color-accent) ${look.strength}%, transparent)`
+  const backdrop =
+    look.from === 'centre'
+      ? `radial-gradient(closest-side at 50% 50%, ${tint}, transparent ${look.reach}%)`
+      : `linear-gradient(to ${look.from === 'bottom' ? 'top' : 'bottom'}, ${tint}, transparent ${look.reach}%)`
   /* the latest onClose, so callers can pass an inline function without re-running the effect */
   const onCloseRef = useRef(onClose)
   useEffect(() => {
@@ -67,7 +82,8 @@ export function GlassDialog({
       {isOpen && (
         <motion.div
           key="glass-overlay"
-          className="fixed inset-0 z-[70] overflow-y-auto bg-paper/50 p-2 backdrop-blur-xl sm:p-4 lg:p-8"
+          className="fixed inset-0 z-[70] overflow-y-auto p-2 sm:p-4 lg:p-8"
+          style={{ background: backdrop, backdropFilter: `blur(${look.blur}px)`, WebkitBackdropFilter: `blur(${look.blur}px)` }}
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1, transition: open }}
           exit={{ opacity: 0, transition: close }}
@@ -83,7 +99,7 @@ export function GlassDialog({
             initial={reduced ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0, transition: open }}
             exit={{ opacity: 0, y: 8, transition: close }}
-            className="glass glass-edge mx-auto min-h-full max-w-5xl rounded-card"
+            className="mx-auto min-h-full max-w-5xl rounded-card bg-paper"
           >
             <div className="p-4 sm:p-8 lg:p-12">
               <div className="sticky top-2 z-10 flex justify-start sm:top-4">
