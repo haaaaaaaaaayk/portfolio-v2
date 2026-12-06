@@ -36,7 +36,7 @@ type Piece = {
 const base = import.meta.env.BASE_URL
 const LIVE: Piece[] = [
   { id: 'fog', kind: 'loop', name: 'Foggy Shinagawa', line: 'Write on a fogged-up window in Tokyo.', label: 'Foggy Shinagawa: write on a fogged-up window in Tokyo', href: `${base}foggy_shinagawa/`, media: 'work/fogged-glass', ratio: 16 / 9 },
-  { id: 'spin', kind: 'spin', name: 'Spin a word', line: '19 ways to animate your word.', label: 'Spin a word: nineteen ways to animate your word', href: `${base}spin/`, ratio: 3 / 4 },
+  { id: 'spin', kind: 'spin', name: 'Spin a word', line: '19 ways to animate your word.', label: 'Spin a word: nineteen ways to animate your word', href: `${base}spin/`, ratio: 1 },
   { id: 'halftone', kind: 'loop', name: 'Halftone Specimen', line: 'Turn any image into analog print.', label: 'Halftone Specimen: turn any image into analog print', href: `${base}halftone/`, media: 'work/halftone', ratio: 1120 / 780 },
 ]
 
