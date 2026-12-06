@@ -17,7 +17,7 @@ import 'dialkit/styles.css'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { GlassDialog } from '../../components/GlassDialog'
 import { SpinWord } from './SpinWord'
-import { Work as Wall } from './Work'
+import { LatelyGrid } from './LatelyGrid'
 
 const r4 = (n: number) => Math.round(n / 4) * 4
 export type { Piece }
@@ -41,7 +41,7 @@ type Piece = {
   side?: number
 }
 const base = import.meta.env.BASE_URL
-const LIVE: Piece[] = [
+export const LIVE: Piece[] = [
   { id: 'fog', kind: 'loop', name: 'Foggy Shinagawa', line: 'Write on a fogged-up window in Tokyo.', label: 'Foggy Shinagawa: write on a fogged-up window in Tokyo', href: `${base}foggy_shinagawa/`, media: 'work/fogged-glass', ratio: 16 / 9 },
   { id: 'spin', kind: 'spin', name: 'Spin a word', line: '19 ways to animate your word.', label: 'Spin a word: nineteen ways to animate your word', href: `${base}spin/`, ratio: 1, opens: 'module', embed: `${base}spin/index.html` },
   { id: 'halftone', kind: 'loop', name: 'Halftone Specimen', line: 'Turn any image into analog print.', label: 'Halftone Specimen: turn any image into analog print', href: `${base}halftone/`, media: 'work/halftone', ratio: 1120 / 780 },
@@ -50,7 +50,7 @@ const LIVE: Piece[] = [
 const HELLOS = ['hello', 'բարև', 'hola', 'こんにちは', 'bonjour'] as const
 
 /** What fills a card: the piece's loop, the spinning word, a photo, or an empty frame (Photography until photos arrive). Fills its parent. */
-function PieceFill({ p }: { p: Piece }) {
+export function PieceFill({ p }: { p: Piece }) {
   const ref = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const reduced = useReducedMotion()
@@ -138,7 +138,7 @@ const useWide = () => {
 const COLUMN_EDGE = 'max(32px, calc(50% - 424px))'
 const PHONE_EDGE = '24px'
 
-function Head({ eyebrow, title }: { eyebrow: string; title: string }) {
+export function Head({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <>
       <p className="text-compact text-ink-muted">{eyebrow}</p>
@@ -147,21 +147,41 @@ function Head({ eyebrow, title }: { eyebrow: string; title: string }) {
   )
 }
 
+/** A piece that opens in the glass module (from Triptych) over the page. The card stays a real link, so a new tab or
+    no JavaScript still gets the page; a plain click opens the module instead. */
+export function usePieceModule() {
+  const [opened, setOpened] = useState<Piece | null>(null)
+  const openInModule = (p: Piece) => (e: React.MouseEvent) => {
+    if (p.opens !== 'module' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    setOpened(p)
+  }
+  const dialog = (
+    <GlassDialog open={!!opened} label={opened?.label ?? ''} onClose={() => setOpened(null)}>
+      {opened && (
+        /* the piece itself, live; Esc inside it closes the module too (same origin, so its keys can be heard).
+           Height fills the screen: 100svh less the overlay's and panel's padding, the Close button and its gap */
+        <iframe
+          src={opened.embed ?? opened.href}
+          title={opened.label}
+          onLoad={(e) =>
+            e.currentTarget.contentWindow?.addEventListener('keydown', (k) => k.key === 'Escape' && setOpened(null))
+          }
+          className="mt-4 block h-[max(480px,calc(100svh-220px))] w-full rounded-card bg-paper"
+        />
+      )}
+    </GlassDialog>
+  )
+  return { openInModule, dialog }
+}
+
 /* ── switch ───────────────────────────────────────────────────────────────────────────────── */
 
 export function WorkSwitch() {
-  const fromUrl = new URLSearchParams(location.search).get('work')
-  const v = useDialKit('Work', {
-    layout: { type: 'select', options: ['rail', 'wall'], default: fromUrl === 'wall' ? 'wall' : 'rail' },
-    /* Spin a word's square: 408 = Halftone Specimen's height, so it sits level with its neighbour instead of
-       towering over both loops (a full 584 square was 1.4× Halftone and 1.8× Foggy Shinagawa) */
-    spinSide: [408, 272, 584, 4],
-  })
-  const pieces = LIVE.map((p) => (p.id === 'spin' ? { ...p, side: v.spinSide } : p))
+  /* Lately is a regular grid now (the sideways rail is kept for Photography); pick a grid on the dial */
   return (
     <>
-      {v.layout === 'rail' && <Rail id="lately" eyebrow="Lately" title="Things I've been making for fun." pieces={pieces} />}
-      {v.layout === 'wall' && <Wall />}
+      <LatelyGrid />
       {import.meta.env.DEV && <DialRoot position="top-right" defaultOpen={false} />}
     </>
   )
@@ -182,13 +202,7 @@ export function Rail({ id, eyebrow, title, pieces }: RailProps) {
   const edge = wide ? COLUMN_EDGE : PHONE_EDGE
   // on phones the card leaves room for the next one to peek: viewport − both edges − one gap
   const W = wide ? d.card : Math.min(d.card, r4(sw - 48 - d.gap))
-  /* a piece that opens in the module; the card stays a real link, so a new tab or no JavaScript still gets the page */
-  const [opened, setOpened] = useState<Piece | null>(null)
-  const openInModule = (p: Piece) => (e: React.MouseEvent) => {
-    if (p.opens !== 'module' || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    e.preventDefault()
-    setOpened(p)
-  }
+  const { openInModule, dialog } = usePieceModule()
   const size = (p: Piece) => {
     if (p.side) {
       const side = r4((p.side * W) / d.card)
@@ -249,20 +263,7 @@ export function Rail({ id, eyebrow, title, pieces }: RailProps) {
           })}
         </ul>
       </div>
-      <GlassDialog open={!!opened} label={opened?.label ?? ''} onClose={() => setOpened(null)}>
-        {opened && (
-          /* the piece itself, live; Esc inside it closes the module too (same origin, so its keys can be heard).
-             Height fills the screen: 100svh less the overlay's and panel's padding, the Close button and its gap */
-          <iframe
-            src={opened.embed ?? opened.href}
-            title={opened.label}
-            onLoad={(e) =>
-              e.currentTarget.contentWindow?.addEventListener('keydown', (k) => k.key === 'Escape' && setOpened(null))
-            }
-            className="mt-4 block h-[max(480px,calc(100svh-220px))] w-full rounded-card bg-paper"
-          />
-        )}
-      </GlassDialog>
+      {dialog}
     </section>
   )
 }
