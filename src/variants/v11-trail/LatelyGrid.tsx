@@ -54,7 +54,7 @@ export function LatelyGrid() {
 
   if (d.layout === 'rail') {
     const pieces = LIVE.map((p) => (p.id === 'spin' ? { ...p, side: d.spinSide } : p))
-    return <RailView id="lately" eyebrow="Lately" title="Things I've been making for fun." pieces={pieces} look={d} />
+    return <RailView id="lately" eyebrow="Lately" title="Things I've been making." pieces={pieces} look={d} />
   }
 
   const gap = { gap: d.gap } as CSSProperties
@@ -64,7 +64,7 @@ export function LatelyGrid() {
       className="mx-auto w-full max-w-[912px] px-6 py-section sm:px-8 sm:py-32"
       style={{ '--rail-radius': `${d.radius}px` } as CSSProperties}
     >
-      <Head eyebrow="Lately" title="Things I've been making for fun." />
+      <Head eyebrow="Lately" title="Things I've been making." />
       <div className="mt-8 sm:mt-10">
         {d.layout === 'three across' && (
           <div className="grid grid-cols-1 lg:grid-cols-3" style={gap}>
