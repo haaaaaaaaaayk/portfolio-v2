@@ -77,6 +77,8 @@ export function GlassDialog({
     }
   }, [isOpen])
 
+  /* the build-time HTML (scripts/prerender.mjs) has no document, and the module is always closed there */
+  if (import.meta.env.SSR) return null
   return createPortal(
     <AnimatePresence>
       {isOpen && (
