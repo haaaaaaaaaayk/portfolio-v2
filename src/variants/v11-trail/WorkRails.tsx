@@ -41,6 +41,9 @@ type Piece = {
   side?: number
 }
 const base = import.meta.env.BASE_URL
+/* Bump when a loop in public/work is replaced: the file names stay the same, so without this a returning visitor's
+   browser keeps playing the old video from its cache. */
+const MEDIA_VERSION = '2026-12-03'
 export const LIVE: Piece[] = [
   { id: 'fog', kind: 'loop', name: 'Foggy Shinagawa', line: 'Write on a fogged-up window in Tokyo.', label: 'Foggy Shinagawa: write on a fogged-up window in Tokyo', href: `${base}foggy_shinagawa/`, media: 'work/fogged-glass', ratio: 16 / 9 },
   { id: 'spin', kind: 'spin', name: 'Spin a word', line: '19 ways to animate your word.', label: 'Spin a word: nineteen ways to animate your word', href: `${base}spin/`, ratio: 1, opens: 'module', embed: `${base}spin/index.html` },
@@ -79,8 +82,8 @@ export function PieceFill({ p }: { p: Piece }) {
       {p.kind === 'loop' && (
         <video
           ref={video}
-          data-src={`${base}${p.media}.mp4`}
-          poster={`${base}${p.media}.jpg`}
+          data-src={`${base}${p.media}.mp4?v=${MEDIA_VERSION}`}
+          poster={`${base}${p.media}.jpg?v=${MEDIA_VERSION}`}
           muted
           loop
           playsInline
