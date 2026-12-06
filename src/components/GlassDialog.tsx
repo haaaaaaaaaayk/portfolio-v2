@@ -10,8 +10,9 @@ import { close, open } from '../lib/motion'
  * with a light grey round × pinned to its top left (Esc closes it too). Case studies (CaseDialog) and live pieces
  * (Trail's Lately rail) both open in it.
  *
- * No shades: behind the panel the page blurs under the signature turquoise (--color-accent), strongest at one edge and
- * fading to nothing, and the panel itself is plain paper with no shadow. Tune it on the "Module" dial.
+ * No shades: behind the panel the page blurs under the signature turquoise (--color-accent), strongest along every edge
+ * of the screen and fading to nothing toward the middle; the panel itself is plain paper with no shadow. Tune it on
+ * the "Module" dial.
  */
 export function GlassDialog({
   open: isOpen,
@@ -28,16 +29,15 @@ export function GlassDialog({
   const dialogRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const look = useDialKit('Module', {
-    from: { type: 'select', options: ['bottom', 'top', 'centre'], default: 'bottom' }, // where the colour is strongest
-    strength: [40, 0, 100, 4], // % of accent at the strong edge
-    reach: [100, 40, 100, 4], // % of the screen the colour travels before it is gone
+    edge: [56, 0, 100, 4], // % of accent right at the screen's edges
+    fade: [240, 40, 640, 4], // px in from each edge before the colour is gone
     blur: [24, 0, 64, 4], // px of page blur behind
   })
-  const tint = `color-mix(in srgb, var(--color-accent) ${look.strength}%, transparent)`
-  const backdrop =
-    look.from === 'centre'
-      ? `radial-gradient(closest-side at 50% 50%, ${tint}, transparent ${look.reach}%)`
-      : `linear-gradient(to ${look.from === 'bottom' ? 'top' : 'bottom'}, ${tint}, transparent ${look.reach}%)`
+  /* one fade in from each of the four edges, so the colour hugs the whole frame (corners, where two meet, a touch more) */
+  const tint = `color-mix(in srgb, var(--color-accent) ${look.edge}%, transparent)`
+  const backdrop = (['right', 'left', 'bottom', 'top'] as const)
+    .map((to) => `linear-gradient(to ${to}, ${tint}, transparent ${look.fade}px)`)
+    .join(', ')
   /* the latest onClose, so callers can pass an inline function without re-running the effect */
   const onCloseRef = useRef(onClose)
   useEffect(() => {
