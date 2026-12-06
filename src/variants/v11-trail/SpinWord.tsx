@@ -143,7 +143,9 @@ export function SpinWord({
         {/* the fixed point of view: perspective here, the cylinder keeps its faces in 3D */}
         <motion.span className="inline-grid [perspective:320px]" style={{ filter: blur }}>
           <motion.span className="inline-grid [transform-style:preserve-3d]" style={{ transform: drum }}>
-            {Array.from({ length: FACES }, (_, k) => (
+            {/* the build-time HTML (scripts/prerender.mjs) gets only the resting word, so the sentence reads right
+                without JavaScript; the browser replaces it with the full drum */}
+            {Array.from({ length: import.meta.env.SSR ? 1 : FACES }, (_, k) => (
               <Face key={k} word={words[k % words.length] + suffix} angle={k * STEP} radius={RADIUS} front={Math.round(rot.get() / STEP) % FACES === k} rot={rot} reduced={reduced} step={STEP} />
             ))}
           </motion.span>
